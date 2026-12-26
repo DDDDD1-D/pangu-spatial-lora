@@ -1,0 +1,47 @@
+{
+  "forecast_step_hours": 24,
+  "forecast_steps": 10,
+  "initialization_hours_utc": [0, 12],
+  "calibration_fit": {
+    "first_initialization_utc": "2018-01-01T00:00",
+    "exclusive_valid_time_cutoff_utc": "2020-12-31T00:00",
+    "starts": 2170
+  },
+  "development": {"year": 2021, "starts": 710},
+  "verification": {
+    "first_initialization_utc": "2022-01-01T00:00",
+    "last_initialization_utc": "2025-12-21T12:00",
+    "starts": 2902
+  },
+  "adapters": {
+    "rank": 4,
+    "alpha": 8,
+    "layers": 35,
+    "layer_types": {"transformer_feed_forward": 32, "downsampling": 1, "upsampling": 2},
+    "learning_rate": 0.00002,
+    "optimizer": "AdamW",
+    "training_updates_per_adapter": 2170,
+    "loss": {"smooth_l1_beta": 0.4, "temperature_scale_c": 5, "outside_domain_weight": 0.1, "cldas_weight": 0.5},
+    "taper_degrees": 5,
+    "domains": {
+      "compact": {"longitude_east": [94, 124], "latitude_north": [23, 47]},
+      "wide": {"longitude_east": [70, 124], "latitude_north": [23, 55]}
+    },
+    "experiments": {
+      "B0": {"description": "Frozen 24-hour backbone"},
+      "E1": {"domain": "compact", "supervision": "regional stations", "seeds": [1289, 1290, 1291]},
+      "E2": {"domain": "wide", "supervision": "regional stations", "seeds": [1289]},
+      "E3": {"domain": "wide", "supervision": "regional stations and provincial CLDAS", "seeds": [1289], "cldas_active_updates": 759},
+      "E4": {"domain": "ungated", "supervision": "regional stations", "seeds": [1289]}
+    }
+  },
+  "verification_parameters": {
+    "lapse_rate_c_per_m": 0.0065,
+    "additive_pseudo_count": 30,
+    "affine_strength_candidates": [0, 30, 100, 400, 1600, null],
+    "minimum_percentile_support": 30,
+    "block_days": [5, 10, 15],
+    "bootstrap_replicates": 1500,
+    "bootstrap_base_seed": 63266
+  }
+}
